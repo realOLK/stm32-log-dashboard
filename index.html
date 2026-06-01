@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>STM32 Log Dashboard</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="top-strip">
+        <div class="brand-pill">
+          <span class="live-dot"></span>
+          <span>Activity Breakdown</span>
+        </div>
+      </header>
+
+      <section id="dashboardView" class="lab-dashboard" aria-label="STM32 lab dashboard">
+        <div class="dashboard-head">
+          <div class="panel-toolbar">
+            <button class="tab-button active" type="button">Overview</button>
+            <button class="tab-button ghost" type="button">Boards</button>
+            <button class="tab-button ghost" type="button">Data</button>
+            <button class="month-button" type="button">Jun 2026</button>
+          </div>
+
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">STM32 lab console</p>
+              <h1>Aura farming center</h1>
+            </div>
+            <span class="sync-pill">Local demo mode</span>
+          </div>
+        </div>
+
+        <section class="command-grid">
+          <article class="active-board panel-card">
+            <div class="card-title-row">
+              <h2>Active Board</h2>
+              <span>F446RE / UART2</span>
+            </div>
+
+            <div class="board-hero">
+              <div class="board-chip" aria-hidden="true">
+                <svg viewBox="0 0 64 64">
+                  <path d="M15 19h34v26H15z" />
+                  <path d="M23 27h8v10h-8zM37 27h4M37 35h4M20 12v7M30 12v7M40 12v7M20 45v7M30 45v7M40 45v7M8 26h7M8 38h7M49 26h7M49 38h7" />
+                </svg>
+              </div>
+              <div>
+                <p class="eyebrow">Nucleo-F446RE</p>
+                <h2>Firmware logging sprint</h2>
+                <p>Runtime capture, parser cleanup, ADC DMA sampling, boot fault tagging.</p>
+              </div>
+              <strong class="health-badge">Online</strong>
+            </div>
+
+            <div class="board-stats">
+              <div>
+                <span>Active Hours</span>
+                <strong>42.5h</strong>
+              </div>
+              <div>
+                <span>Events Parsed</span>
+                <strong>1,284</strong>
+              </div>
+              <div>
+                <span>Flagged</span>
+                <strong>36</strong>
+              </div>
+              <div>
+                <span>Avg Parse</span>
+                <strong>14ms</strong>
+              </div>
+            </div>
+
+            <div class="runtime-track" aria-label="Runtime stability 91 percent">
+              <span style="width: 91%"></span>
+            </div>
+          </article>
+
+          <article class="telemetry-panel panel-card">
+            <div class="card-title-row">
+              <h2>Signal Health</h2>
+              <span>Live sample</span>
+            </div>
+            <div id="telemetryLanes" class="telemetry-lanes"></div>
+          </article>
+
+          <article class="event-console panel-card">
+            <div class="card-title-row">
+              <h2>Event Console</h2>
+              <span>Recent</span>
+            </div>
+            <ol class="console-list">
+              <li>
+                <span class="activity-dot ok"></span>
+                <div>
+                  <strong>ADC DMA capture completed</strong>
+                  <small>14 minutes ago / 3 captures saved</small>
+                </div>
+              </li>
+              <li>
+                <span class="activity-dot warn"></span>
+                <div>
+                  <strong>USART2 framing error flagged</strong>
+                  <small>39 minutes ago / retry window marked</small>
+                </div>
+              </li>
+              <li>
+                <span class="activity-dot idle"></span>
+                <div>
+                  <strong>Runtime snapshot archived</strong>
+                  <small>1 hour ago / local demo data</small>
+                </div>
+              </li>
+              <li>
+                <span class="activity-dot ok"></span>
+                <div>
+                  <strong>Boot tag map updated</strong>
+                  <small>2 hours ago / parser table refreshed</small>
+                </div>
+              </li>
+            </ol>
+          </article>
+
+          <article class="board-strip-panel panel-card">
+            <div class="card-title-row">
+              <h2>Bench Boards</h2>
+              <span>6 tracked</span>
+            </div>
+            <div id="boardStrip" class="board-strip"></div>
+          </article>
+
+          <article class="log-matrix panel-card">
+            <div class="card-title-row">
+              <h2>Log Intelligence</h2>
+              <span>Demo data</span>
+            </div>
+            <div id="categoryRows" class="category-rows"></div>
+          </article>
+
+          <article class="lab-queue panel-card">
+            <div class="card-title-row">
+              <h2>Lab Queue</h2>
+              <span>Current week</span>
+            </div>
+            <div id="labQueue" class="queue-list"></div>
+          </article>
+        </section>
+      </section>
+
+      <section id="privateView" class="private-view" aria-label="Private workspace" hidden>
+        <div class="private-shell">
+          <div class="private-hero panel-card">
+            <div>
+              <p class="eyebrow">Locked workspace sample</p>
+              <h1>Private Operations Deck</h1>
+              <p>Study plan, personal notes, gym plan, and real STM32 logs stay grouped behind the locked tab.</p>
+            </div>
+            <div class="private-lock" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3M12 15v2" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="private-actions">
+            <button class="tab-button active" type="button">Sample Mode</button>
+            <button class="tab-button ghost" type="button">Import JSON</button>
+            <button class="tab-button ghost" type="button">Export Backup</button>
+          </div>
+
+          <div id="privateCards" class="private-grid"></div>
+
+          <article class="private-editor panel-card">
+            <div class="card-title-row">
+              <h2>Private Notes Editor Mockup</h2>
+              <span>No database connected</span>
+            </div>
+            <textarea spellcheck="false"># Today
+- Board runtime checks
+- STM32 parser cleanup
+- Gym plan review
+- Keep real personal notes private after Supabase setup</textarea>
+          </article>
+        </div>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Primary">
+        <button class="nav-item active" type="button" aria-label="Overview" data-view="dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h9M4 7h15M4 17h6M15 15l3 3 3-6" />
+          </svg>
+        </button>
+        <button class="nav-item" type="button" aria-label="Devices" data-view="dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 4h8v6H8zM6 20h12M12 10v10M4 14h16" />
+          </svg>
+        </button>
+        <button class="nav-item" type="button" aria-label="Data grid" data-view="dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+          </svg>
+        </button>
+        <button class="nav-item" type="button" aria-label="Private area locked" data-view="private">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3M12 15v2" />
+          </svg>
+        </button>
+        <button class="nav-item" type="button" aria-label="Settings" data-view="dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" />
+          </svg>
+        </button>
+      </nav>
+    </main>
+
+    <script src="src/app.js"></script>
+  </body>
+</html>

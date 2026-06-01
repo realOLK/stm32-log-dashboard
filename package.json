@@ -4,7 +4,8 @@
   "private": true,
   "description": "Dashboard workspace for STM32 log visualization.",
   "scripts": {
-    "dev": "echo \"No dev server configured yet\"",
+    "dev": "python3 -m http.server 5173",
+    "start": "python3 -m http.server 5173",
     "test": "echo \"No tests configured yet\""
   },
   "keywords": [
