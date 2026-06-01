@@ -1,0 +1,17 @@
+{
+  "name": "stm32-log-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dashboard workspace for STM32 log visualization.",
+  "scripts": {
+    "dev": "echo \"No dev server configured yet\"",
+    "test": "echo \"No tests configured yet\""
+  },
+  "keywords": [
+    "stm32",
+    "logs",
+    "dashboard"
+  ],
+  "author": "",
+  "license": "UNLICENSED"
+}
