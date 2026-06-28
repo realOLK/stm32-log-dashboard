@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+__pycache__/
+*.py[cod]
 
 # Build outputs
 dist/
@@ -26,4 +28,3 @@ pnpm-debug.log*
 .DS_Store
 .idea/
 .vscode/
-

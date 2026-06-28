@@ -4,14 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>STM32 Log Dashboard</title>
-    <link rel="stylesheet" href="src/styles.css" />
+    <link rel="stylesheet" href="src/styles.css?v=20260628-surface-header" />
   </head>
   <body>
     <main class="app-shell">
-      <header class="top-strip">
+      <header class="top-strip surface-header">
         <div class="brand-pill">
           <span class="live-dot"></span>
           <span>Activity Breakdown</span>
+        </div>
+        <div class="style-bank" aria-label="Reusable interface style bank">
+          <span class="style-bank-label">Surface kit</span>
+          <span class="style-token active">Glass</span>
+          <span class="style-token">Rows</span>
+          <span class="style-token">Tags</span>
         </div>
       </header>
 
@@ -187,6 +193,87 @@
         </div>
       </section>
 
+      <section id="cameraView" class="camera-view" aria-label="Camera debug" hidden>
+        <div class="camera-shell">
+          <div class="camera-head">
+            <div>
+              <p class="eyebrow">FTPS camera monitor</p>
+              <h1>Camera Debug</h1>
+            </div>
+            <div class="camera-status-pill" data-camera-state="loading">
+              <span id="cameraStatusDot" class="status-dot"></span>
+              <strong id="cameraStatusText">Loading</strong>
+            </div>
+          </div>
+
+          <section class="camera-grid">
+            <article class="camera-preview-card panel-card">
+              <div class="card-title-row">
+                <h2>Live Frame</h2>
+                <span id="cameraFrameStamp">Waiting for upload</span>
+              </div>
+              <div id="cameraFrameShell" class="camera-frame-shell">
+                <img id="cameraFrame" alt="Latest uploaded camera frame" hidden />
+                <div id="cameraFramePlaceholder" class="camera-frame-placeholder">
+                  <span class="activity-dot idle"></span>
+                  <strong>Waiting for latest frame</strong>
+                </div>
+              </div>
+            </article>
+
+            <aside class="camera-side">
+              <article class="panel-card">
+                <div class="card-title-row">
+                  <h2>Upload Status</h2>
+                  <span>Local proxy</span>
+                </div>
+                <dl class="camera-meta">
+                  <div>
+                    <dt>Latest filename</dt>
+                    <dd id="cameraLatestFile">--</dd>
+                  </div>
+                  <div>
+                    <dt>Last modified</dt>
+                    <dd id="cameraLatestModified">--</dd>
+                  </div>
+                  <div>
+                    <dt>Last checked</dt>
+                    <dd id="cameraLastChecked">--</dd>
+                  </div>
+                  <div>
+                    <dt>File count</dt>
+                    <dd id="cameraFileCount">--</dd>
+                  </div>
+                </dl>
+              </article>
+
+              <article class="panel-card">
+                <div class="card-title-row">
+                  <h2>Controls</h2>
+                  <span id="cameraIntervalText">1.5s</span>
+                </div>
+                <label class="camera-range-label" for="cameraInterval">
+                  Refresh interval
+                  <input id="cameraInterval" type="range" min="1000" max="2000" step="250" value="1500" />
+                </label>
+                <div class="camera-actions">
+                  <button id="cameraPauseButton" class="tab-button active" type="button">Pause</button>
+                  <button id="cameraRefreshButton" class="tab-button ghost" type="button">Refresh</button>
+                </div>
+              </article>
+
+              <article class="panel-card camera-error-card" aria-live="polite">
+                <div class="card-title-row">
+                  <h2>Error</h2>
+                  <span>Diagnostics</span>
+                </div>
+                <p id="cameraError">No errors reported.</p>
+              </article>
+            </aside>
+          </section>
+        </div>
+      </section>
+
       <nav class="bottom-nav" aria-label="Primary">
         <button class="nav-item active" type="button" aria-label="Overview" data-view="dashboard">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -208,14 +295,14 @@
             <path d="M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3M12 15v2" />
           </svg>
         </button>
-        <button class="nav-item" type="button" aria-label="Settings" data-view="dashboard">
+        <button class="nav-item" type="button" aria-label="Camera debug" data-view="camera">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" />
+            <path d="M4 8h4l2-3h4l2 3h4v11H4zM9 13a3 3 0 1 0 6 0 3 3 0 0 0-6 0z" />
           </svg>
         </button>
       </nav>
     </main>
 
-    <script src="src/app.js"></script>
+    <script src="src/app.js?v=20260628-surface-header"></script>
   </body>
 </html>

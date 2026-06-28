@@ -102,6 +102,15 @@ const stateColors = {
   offline: "#ff6262",
 };
 
+const cameraApiBase = "http://localhost:5174";
+const cameraState = {
+  active: false,
+  paused: false,
+  timer: null,
+  interval: 1500,
+  requestId: 0,
+};
+
 function renderCategories() {
   const container = document.querySelector("#categoryRows");
 
@@ -198,15 +207,169 @@ function renderPrivateSections() {
     .join("");
 }
 
-function setView(view, activeButton) {
-  const isPrivate = view === "private";
+function formatCameraTime(value) {
+  if (!value) {
+    return "--";
+  }
 
-  document.querySelector("#dashboardView").hidden = isPrivate;
-  document.querySelector("#privateView").hidden = !isPrivate;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(date);
+}
+
+function setCameraStatus(state, label) {
+  const pill = document.querySelector("[data-camera-state]");
+  const text = document.querySelector("#cameraStatusText");
+
+  pill.dataset.cameraState = state;
+  text.textContent = label;
+}
+
+function setCameraError(message) {
+  const error = document.querySelector("#cameraError");
+  error.textContent = message || "No errors reported.";
+}
+
+function setCameraFrameVisible(isVisible) {
+  document.querySelector("#cameraFrame").hidden = !isVisible;
+  document.querySelector("#cameraFramePlaceholder").hidden = isVisible;
+}
+
+function updateCameraStatusFields(status) {
+  document.querySelector("#cameraLatestFile").textContent = status.latestFile || "--";
+  document.querySelector("#cameraLatestModified").textContent = formatCameraTime(status.latestModified);
+  document.querySelector("#cameraLastChecked").textContent = formatCameraTime(status.lastChecked);
+  document.querySelector("#cameraFileCount").textContent = String(status.fileCount ?? "--");
+  document.querySelector("#cameraFrameStamp").textContent = status.latestFile || "Waiting for upload";
+}
+
+function scheduleCameraPoll() {
+  window.clearTimeout(cameraState.timer);
+
+  if (!cameraState.active || cameraState.paused) {
+    return;
+  }
+
+  cameraState.timer = window.setTimeout(refreshCameraPanel, cameraState.interval);
+}
+
+async function refreshCameraPanel() {
+  if (!cameraState.active) {
+    return;
+  }
+
+  const requestId = ++cameraState.requestId;
+
+  if (!cameraState.paused) {
+    setCameraStatus("loading", "Checking");
+  }
+
+  try {
+    const response = await fetch(`${cameraApiBase}/api/status`, { cache: "no-store" });
+    const status = await response.json();
+
+    if (requestId !== cameraState.requestId) {
+      return;
+    }
+
+    updateCameraStatusFields(status);
+
+    if (!response.ok || !status.ok) {
+      setCameraStatus("error", "Error");
+      setCameraError(status.error || "Camera proxy returned an error.");
+      setCameraFrameVisible(false);
+      return;
+    }
+
+    document.querySelector("#cameraFrame").src = `${cameraApiBase}/api/latest-frame?t=${Date.now()}`;
+    setCameraFrameVisible(true);
+    setCameraStatus(cameraState.paused ? "paused" : "ok", cameraState.paused ? "Paused" : "Connected");
+    setCameraError("");
+  } catch (error) {
+    if (requestId !== cameraState.requestId) {
+      return;
+    }
+
+    setCameraStatus("error", "Error");
+    setCameraError(
+      error.message && error.message !== "Load failed"
+        ? error.message
+        : "Camera proxy is offline. Start it with npm run api on localhost:5174.",
+    );
+    setCameraFrameVisible(false);
+  } finally {
+    scheduleCameraPoll();
+  }
+}
+
+function startCameraPolling() {
+  cameraState.active = true;
+  setCameraStatus(cameraState.paused ? "paused" : "loading", cameraState.paused ? "Paused" : "Loading");
+  refreshCameraPanel();
+}
+
+function stopCameraPolling() {
+  cameraState.active = false;
+  window.clearTimeout(cameraState.timer);
+}
+
+function setupCameraControls() {
+  const intervalInput = document.querySelector("#cameraInterval");
+  const intervalText = document.querySelector("#cameraIntervalText");
+  const pauseButton = document.querySelector("#cameraPauseButton");
+  const refreshButton = document.querySelector("#cameraRefreshButton");
+
+  intervalInput.addEventListener("input", () => {
+    cameraState.interval = Number(intervalInput.value);
+    intervalText.textContent = `${(cameraState.interval / 1000).toFixed(cameraState.interval % 1000 ? 2 : 0)}s`;
+    scheduleCameraPoll();
+  });
+
+  pauseButton.addEventListener("click", () => {
+    cameraState.paused = !cameraState.paused;
+    pauseButton.textContent = cameraState.paused ? "Resume" : "Pause";
+    pauseButton.classList.toggle("active", !cameraState.paused);
+    pauseButton.classList.toggle("ghost", cameraState.paused);
+    setCameraStatus(cameraState.paused ? "paused" : "loading", cameraState.paused ? "Paused" : "Loading");
+
+    if (cameraState.paused) {
+      window.clearTimeout(cameraState.timer);
+      return;
+    }
+
+    refreshCameraPanel();
+  });
+
+  refreshButton.addEventListener("click", () => {
+    refreshCameraPanel();
+  });
+}
+
+function setView(view, activeButton) {
+  const normalizedView = view === "private" || view === "camera" ? view : "dashboard";
+
+  document.querySelector("#dashboardView").hidden = normalizedView !== "dashboard";
+  document.querySelector("#privateView").hidden = normalizedView !== "private";
+  document.querySelector("#cameraView").hidden = normalizedView !== "camera";
 
   document.querySelectorAll(".nav-item").forEach((button) => {
     button.classList.toggle("active", button === activeButton);
   });
+
+  if (normalizedView === "camera") {
+    startCameraPolling();
+  } else {
+    stopCameraPolling();
+  }
 }
 
 document.querySelectorAll(".nav-item").forEach((button) => {
@@ -220,3 +383,4 @@ renderTelemetry();
 renderBoards();
 renderLabQueue();
 renderPrivateSections();
+setupCameraControls();

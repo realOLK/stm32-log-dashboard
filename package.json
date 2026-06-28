@@ -5,6 +5,8 @@
   "description": "Dashboard workspace for STM32 log visualization.",
   "scripts": {
     "dev": "python3 -m http.server 5173",
+    "api": "python3 server/camera_proxy.py",
+    "dev:all": "sh -c 'python3 server/camera_proxy.py & api_pid=$!; trap \"kill $api_pid 2>/dev/null\" EXIT; python3 -m http.server 5173'",
     "start": "python3 -m http.server 5173",
     "test": "echo \"No tests configured yet\""
   },

@@ -16,6 +16,11 @@
   --amber: #f2b900;
   --red: #ff6262;
   --radius: 8px;
+  --surface-glass: rgba(14, 14, 19, 0.82);
+  --surface-row: rgba(255, 255, 255, 0.035);
+  --surface-row-hover: rgba(255, 255, 255, 0.065);
+  --surface-accent-soft: rgba(126, 119, 255, 0.12);
+  --surface-accent-line: rgba(126, 119, 255, 0.34);
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
@@ -60,10 +65,21 @@ button {
 }
 
 .top-strip {
-  height: 38px;
+  min-height: 46px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
   border-bottom: 1px solid var(--line);
+}
+
+.surface-header {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: rgba(2, 3, 4, 0.86);
+  backdrop-filter: blur(18px);
 }
 
 .brand-pill {
@@ -89,8 +105,52 @@ button {
   box-shadow: 0 0 10px rgba(0, 231, 150, 0.82);
 }
 
+.style-bank {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid var(--surface-accent-line);
+  border-radius: 8px;
+  background: var(--surface-glass);
+  box-shadow: 0 0 16px rgba(126, 119, 255, 0.16);
+}
+
+.style-bank-label,
+.style-token {
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.style-bank-label {
+  padding: 0 9px;
+  color: var(--muted);
+}
+
+.style-token {
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  color: rgba(244, 245, 251, 0.72);
+  background: var(--surface-row);
+}
+
+.style-token.active {
+  border-color: var(--surface-accent-line);
+  color: var(--text);
+  background: var(--surface-accent-soft);
+}
+
 .lab-dashboard,
-.private-view {
+.private-view,
+.camera-view {
   min-height: calc(100vh - 46px);
   border: 1px solid var(--line);
   border-top: 0;
@@ -203,7 +263,7 @@ button {
 .private-card {
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--panel-2);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 64px), var(--panel-2);
 }
 
 .panel-card {
@@ -350,7 +410,15 @@ button {
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: #09090b;
+  background: var(--surface-row);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.telemetry-lane:hover {
+  border-color: var(--surface-accent-line);
+  background: var(--surface-row-hover);
 }
 
 .status-dot,
@@ -537,7 +605,15 @@ button {
   padding: 10px;
   border: 1px solid rgba(126, 119, 255, 0.2);
   border-radius: 7px;
-  background: #10101a;
+  background: var(--surface-row);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.queue-card:hover {
+  border-color: rgba(126, 119, 255, 0.36);
+  background: var(--surface-row-hover);
 }
 
 .block-icon {
@@ -568,10 +644,167 @@ svg {
   stroke-linejoin: round;
 }
 
-.private-shell {
+.private-shell,
+.camera-shell {
   width: min(1120px, 100%);
   margin: 0 auto;
   padding: 22px 18px 120px;
+}
+
+.camera-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.camera-head h1 {
+  margin: 3px 0 0;
+  font-size: clamp(22px, 2.6vw, 36px);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.camera-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #101011;
+}
+
+.camera-status-pill .status-dot {
+  --state-color: var(--cyan);
+}
+
+.camera-status-pill[data-camera-state="ok"] .status-dot {
+  --state-color: var(--green);
+}
+
+.camera-status-pill[data-camera-state="error"] .status-dot {
+  --state-color: var(--red);
+}
+
+.camera-status-pill[data-camera-state="paused"] .status-dot {
+  --state-color: var(--amber);
+}
+
+.camera-status-pill strong {
+  font-size: 11px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.camera-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: 12px;
+}
+
+.camera-preview-card {
+  min-width: 0;
+}
+
+.camera-frame-shell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 520px;
+  overflow: hidden;
+  border: 1px solid rgba(126, 119, 255, 0.24);
+  border-radius: 7px;
+  background: #050506;
+}
+
+.camera-frame-shell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+}
+
+.camera-frame-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.camera-side {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.camera-meta {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.camera-meta div {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #09090b;
+}
+
+.camera-meta dt {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.camera-meta dd {
+  overflow-wrap: anywhere;
+  margin: 6px 0 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1.35;
+}
+
+.camera-range-label {
+  display: grid;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.camera-range-label input {
+  width: 100%;
+  accent-color: var(--violet);
+}
+
+.camera-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.camera-error-card p {
+  min-height: 44px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .private-hero {
@@ -737,7 +970,8 @@ svg {
 
   .dashboard-head,
   .command-grid,
-  .private-shell {
+  .private-shell,
+  .camera-shell {
     padding-left: 14px;
     padding-right: 14px;
   }
@@ -747,20 +981,35 @@ svg {
     margin-bottom: 20px;
   }
 
+  .top-strip {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .style-bank {
+    overflow-x: auto;
+  }
+
   .month-button {
     margin-left: 0;
   }
 
   .section-heading,
   .board-hero,
-  .private-hero {
+  .private-hero,
+  .camera-head {
     align-items: flex-start;
     flex-direction: column;
   }
 
   .command-grid,
-  .private-grid {
+  .private-grid,
+  .camera-grid {
     grid-template-columns: 1fr;
+  }
+
+  .camera-frame-shell {
+    min-height: 320px;
   }
 
   .board-stats {
